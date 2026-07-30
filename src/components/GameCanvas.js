@@ -268,10 +268,10 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       this.init();
       this.resume();
       this.bgPlaying = true;
-      let playedAudioTag = false;
 
+      let playedAudioTag = false;
       if (this.bgElement && this.bgElement.src && !this.bgFailed) {
-        this.bgElement.volume = 1.0; // 100% Full Master Studio Quality
+        this.bgElement.volume = 0.6;
         const p = this.bgElement.play();
         if (p !== undefined) {
           p.then(() => {
@@ -279,13 +279,9 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
           }).catch((err) => {
             this.startSynthBackingTrack();
           });
-        } else {
-          playedAudioTag = true;
         }
       }
-      if (!playedAudioTag) {
-        this.startSynthBackingTrack();
-      }
+      this.startSynthBackingTrack();
     }
     stopBgAudio(){
       this.bgPlaying = false;
@@ -326,7 +322,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
             osc.type = 'triangle';
             osc.frequency.value = f;
             g.gain.setValueAtTime(0.001, t);
-            g.gain.exponentialRampToValueAtTime(0.08, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.06, t + 0.01);
             g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
             osc.connect(g); g.connect(this.ctx.destination);
             osc.start(t); osc.stop(t + 0.4);
@@ -339,7 +335,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
           bassOsc.type = 'sine';
           bassOsc.frequency.value = chord.bass;
           bassGain.gain.setValueAtTime(0.001, t);
-          bassGain.exponentialRampToValueAtTime(0.18, t + 0.02);
+          bassGain.exponentialRampToValueAtTime(0.15, t + 0.02);
           bassGain.exponentialRampToValueAtTime(0.001, t + 0.5);
           bassOsc.connect(bassGain); bassGain.connect(this.ctx.destination);
           bassOsc.start(t); bassOsc.stop(t + 0.55);
@@ -350,7 +346,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
           const kGain = this.ctx.createGain();
           kOsc.frequency.setValueAtTime(140, t);
           kOsc.frequency.exponentialRampToValueAtTime(35, t + 0.08);
-          kGain.gain.setValueAtTime(0.25, t);
+          kGain.gain.setValueAtTime(0.2, t);
           kGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
           kOsc.connect(kGain); kGain.connect(this.ctx.destination);
           kOsc.start(t); kOsc.stop(t + 0.14);
@@ -360,7 +356,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
           const sGain = this.ctx.createGain();
           sOsc.type = 'triangle';
           sOsc.frequency.setValueAtTime(220, t);
-          sGain.gain.setValueAtTime(0.15, t);
+          sGain.gain.setValueAtTime(0.12, t);
           sGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
           sOsc.connect(sGain); sGain.connect(this.ctx.destination);
           sOsc.start(t); sOsc.stop(t + 0.16);
@@ -375,10 +371,37 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     playPianoNote(freq, dur){
       this.init();
       this.resume();
+      if (!this.ctx) return;
+
+      freq = freq || songNotes[this.noteIndex % songNotes.length];
+      dur = dur || 0.5;
+      this.noteIndex++;
+
+      const t = this.ctx.currentTime;
+      const osc1 = this.ctx.createOscillator();
+      const g1 = this.ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.value = freq;
+      g1.gain.setValueAtTime(0.001, t);
+      g1.gain.exponentialRampToValueAtTime(0.4, t + 0.008);
+      g1.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+      const osc2 = this.ctx.createOscillator();
+      const g2 = this.ctx.createGain();
+      osc2.type = 'triangle';
+      osc2.frequency.value = freq * 2;
+      g2.gain.setValueAtTime(0.001, t);
+      g2.gain.exponentialRampToValueAtTime(0.15, t + 0.008);
+      g2.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.7);
+
+      osc1.connect(g1); g1.connect(this.ctx.destination);
+      osc2.connect(g2); g2.connect(this.ctx.destination);
+
+      osc1.start(t); osc1.stop(t + dur + 0.05);
+      osc2.start(t); osc2.stop(t + dur + 0.05);
     }
     playHoldNote(freq){
-      this.init();
-      this.resume();
+      this.playPianoNote(freq, 0.8);
     }
     playMiss(){
       this.stopBgAudio();
