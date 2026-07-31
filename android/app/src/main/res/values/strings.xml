@@ -1,3 +1,4 @@
 <resources>
-  <string name="app_name">Solana Tiles 3D — Piano Tap</string>
+  <string name="app_name">Solana Tiles 3D</string>
+  <string name="expo_system_ui_user_interface_style" translatable="false">dark</string>
 </resources>

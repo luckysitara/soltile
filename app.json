@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Solana Tiles 3D — Piano Tap",
+    "name": "Solana Tiles 3D",
     "slug": "solana-tiles",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#05050a"
       },
-      "package": "com.anonymous.solanatiles"
+      "package": "com.solanatiles.app",
+      "newArchEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
