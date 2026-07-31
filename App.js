@@ -96,6 +96,15 @@ export default function App() {
     setShowGameOverModal(true);
   };
 
+  const handleToggleDiff = async () => {
+    const diffs = ['easy', 'normal', 'hard'];
+    const nextDiff = diffs[(diffs.indexOf(diffKey) + 1) % diffs.length];
+    setDiffKey(nextDiff);
+    const bScore = await StorageService.getBestScore(currentSong.id, nextDiff);
+    setBestScore(bScore);
+    setGameKey(prev => prev + 1);
+  };
+
   const handleRestart = () => {
     setShowGameOverModal(false);
     setGameKey(prev => prev + 1);
@@ -108,6 +117,8 @@ export default function App() {
       <Header
         coins={coins}
         currentSong={currentSong}
+        diffKey={diffKey}
+        onToggleDiff={handleToggleDiff}
         onOpenSongs={() => setShowSongsModal(true)}
         onOpenShop={() => setShowShopModal(true)}
       />

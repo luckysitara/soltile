@@ -155,7 +155,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     <button class="btn" id="restartBtn">Play Again</button>
   </div>
 
-  <audio id="bgAudio" loop preload="auto" src="${songAudioSrc}"></audio>
+  <audio id="bgAudio" loop preload="auto"></audio>
 </div>
 
 <script>
@@ -176,9 +176,9 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
   const accentColor = "${accentColor}";
 
   const DIFFICULTIES = {
-    easy: { baseSpeed:3.4, tapTol:72, maxLives:4, scoreMult:0.85, speedRamp:1800, holdFreq:0.20 },
-    normal: { baseSpeed:4.5, tapTol:62, maxLives:3, scoreMult:1.0, speedRamp:1400, holdFreq:0.25 },
-    hard: { baseSpeed:5.8, tapTol:48, maxLives:3, scoreMult:1.4, speedRamp:1000, holdFreq:0.32 }
+    easy: { baseSpeed:2.6, tapTol:100, maxLives:5, scoreMult:0.85, speedRamp:3200, holdFreq:0.14, twinFreq:0.04 },
+    normal: { baseSpeed:3.4, tapTol:85, maxLives:4, scoreMult:1.0, speedRamp:2400, holdFreq:0.20, twinFreq:0.10 },
+    hard: { baseSpeed:4.8, tapTol:68, maxLives:3, scoreMult:1.4, speedRamp:1600, holdFreq:0.28, twinFreq:0.20 }
   };
   const config = DIFFICULTIES[diffKey] || DIFFICULTIES.normal;
 
@@ -223,16 +223,24 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       this.setupBlobAudio();
     }
     setupBlobAudio(){
-      if (audioSrc && audioSrc.startsWith('data:audio/')) {
+      if (this.bgElement && audioSrc) {
         try {
-          const parts = audioSrc.split(',');
-          const mime = parts[0].split(':')[1].split(';')[0];
-          const blob = base64ToBlob(parts[1], mime);
-          if (blob && this.bgElement) {
-            const blobUrl = URL.createObjectURL(blob);
-            this.bgElement.src = blobUrl;
+          if (audioSrc.startsWith('data:audio/')) {
+            const parts = audioSrc.split(',');
+            const mime = parts[0].split(':')[1].split(';')[0];
+            const blob = base64ToBlob(parts[1], mime);
+            if (blob) {
+              const blobUrl = URL.createObjectURL(blob);
+              this.bgElement.src = blobUrl;
+            } else {
+              this.bgElement.src = audioSrc;
+            }
+          } else {
+            this.bgElement.src = audioSrc;
           }
-        } catch(e){}
+        } catch(e) {
+          this.bgElement.src = audioSrc;
+        }
       }
       if (this.bgElement) {
         this.bgElement.onerror = () => {
@@ -524,7 +532,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       this.lane = lane;
       this.isHold = isHold;
       this.isHeart = isHeart;
-      this.height = isHold ? 180 : 90;
+      this.height = isHold ? 280 : 150;
       this.y = -this.height;
       this.speed = speed;
       this.hit = false;
@@ -856,9 +864,9 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       this.shake = 0; this.flashAlpha = 0;
 
       // Initial tiles start from the top of the track
-      this.spawnTile(-90);
-      this.spawnTile(-310);
-      this.spawnTile(-530);
+      this.spawnTile(-150);
+      this.spawnTile(-480);
+      this.spawnTile(-810);
 
       this.updateHUD();
     }
@@ -905,6 +913,12 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       this.totalTaps++;
 
       if (!found){
+        if (diffKey === 'easy') {
+          this.combo = 0;
+          this.floats.push(new FloatText(cx, this.hitLineY - 24, 'MISS', '#ff6b6b', 20));
+          this.updateHUD();
+          return;
+        }
         this.fail(cx, this.hitLineY, 'MISSED');
         return;
       }
@@ -956,8 +970,8 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     }
 
     judgeFor(dist){
-      if (dist < 16) return { label:'PERFECT', color:'#feca57', size:26, base:150, type:'perfect' };
-      if (dist < 34) return { label:'EXCELLENT', color:'#1dd1a1', size:22, base:110, type:'excellent' };
+      if (dist < 26) return { label:'PERFECT', color:'#feca57', size:26, base:150, type:'perfect' };
+      if (dist < 52) return { label:'EXCELLENT', color:'#1dd1a1', size:22, base:110, type:'excellent' };
       return { label:'GOOD', color:'#54a0ff', size:19, base:75, type:'good' };
     }
 
@@ -1020,13 +1034,8 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       if (this.state !== 'playing') return;
       this.state = 'countdown';
 
-      // Clear failed tiles so they don't trigger repeat misses during resume
-      for (let i = 0; i < this.tiles.length; i++) {
-        const t = this.tiles[i];
-        if (t.failed || t.y > this.hitLineY) {
-          t.markedRemove = true;
-        }
-      }
+      // Clear failed tiles immediately so they don't trigger repeat misses during resume
+      this.tiles = this.tiles.filter(t => !t.failed && t.y <= this.hitLineY);
 
       setTimeout(() => {
         if (this.state === 'countdown') {
@@ -1095,7 +1104,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     }
 
     spawnTile(initialY){
-      const isTwin = Math.random() < 0.20; // 20% chance for Twin Chord Pair
+      const isTwin = Math.random() < (config.twinFreq || 0.10); // Twin Chord Pair
 
       if (isTwin) {
         let lane1 = Math.floor(Math.random() * this.lanes);
@@ -1113,7 +1122,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
         }
         this.tiles.push(t1, t2);
 
-        const gapBuffer = Math.max(85, 210 - this.speed * 5);
+        const gapBuffer = Math.max(90, 240 - this.speed * 5);
         this.requiredGap = t1.height + gapBuffer;
         this.distSinceSpawn = 0;
         return;
@@ -1136,7 +1145,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       }
       this.tiles.push(tile);
 
-      const gapBuffer = Math.max(75, 200 - this.speed * 5);
+      const gapBuffer = Math.max(90, 240 - this.speed * 5);
       this.requiredGap = tile.height + gapBuffer;
       this.distSinceSpawn = 0;
     }
@@ -1277,7 +1286,15 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => new Game());
+  function bootGame() {
+    if (window.__gameInstance) return;
+    window.__gameInstance = new Game();
+  }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(bootGame, 1);
+  } else {
+    window.addEventListener('DOMContentLoaded', bootGame);
+  }
 })();
 </script>
 </body>

@@ -1,9 +1,17 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
 
-export default function Header({ coins = 0, currentSong = {}, onOpenSongs, onOpenShop }) {
+export default function Header({ coins = 0, currentSong = {}, diffKey = 'normal', onToggleDiff, onOpenSongs, onOpenShop }) {
   const songTitle = currentSong?.title || 'Sunflower';
   const songComposer = currentSong?.composer || 'Post Malone & Swae Lee';
+
+  const diffColors = {
+    easy: '#1dd1a1',
+    normal: '#48dbfb',
+    hard: '#ff6b6b',
+  };
+
+  const diffColor = diffColors[diffKey] || '#48dbfb';
 
   return (
     <View style={styles.container}>
@@ -14,6 +22,14 @@ export default function Header({ coins = 0, currentSong = {}, onOpenSongs, onOpe
       </TouchableOpacity>
 
       <View style={styles.rightActions}>
+        <TouchableOpacity 
+          style={[styles.diffBtn, { borderColor: diffColor, backgroundColor: diffColor + '22' }]} 
+          onPress={onToggleDiff} 
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.diffText, { color: diffColor }]}>{diffKey.toUpperCase()}</Text>
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.shopBtn} onPress={onOpenShop} activeOpacity={0.8}>
           <Text style={styles.shopIcon}>🛍️</Text>
           <Text style={styles.shopText}>SHOP</Text>
@@ -66,7 +82,18 @@ const styles = StyleSheet.create({
   rightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
+  },
+  diffBtn: {
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  diffText: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1,
   },
   shopBtn: {
     flexDirection: 'row',
