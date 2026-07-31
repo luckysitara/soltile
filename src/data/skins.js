@@ -1,48 +1,56 @@
 export const SKINS = [
   {
     id: 'neon',
-    name: 'Neon Glow',
-    price: 0,
-    unlocked: true,
-    gradient: ['#2e2e38', '#09090c'],
+    name: 'Cyber Neon',
+    desc: 'Electric blue tiles with cyan fever aura',
     accent: '#48dbfb',
-    feverBorder: 'linear-gradient(45deg, #ff007f, #00f2fe, #4facfe, #ff007f)',
-    desc: 'Classic dark neon aesthetic with cyan hit glows'
+    feverAura: 'rgba(72, 219, 251, 0.4)',
+    unlocked: true,
+    price: 0
   },
   {
-    id: 'cyberpunk',
-    name: 'Cyber Matrix',
-    price: 200,
+    id: 'gold',
+    name: 'Gold Luxury',
+    desc: 'Shimmering gold keys with royal amber fever aura',
+    accent: '#feca57',
+    feverAura: 'rgba(254, 202, 87, 0.45)',
     unlocked: false,
-    gradient: ['#0f3014', '#041006'],
-    accent: '#2ed573',
-    feverBorder: 'linear-gradient(45deg, #2ed573, #7bed9f, #2ed573)',
-    desc: 'Matrix emerald green digital aesthetic'
+    price: 300
   },
   {
     id: 'sakura',
     name: 'Sakura Blossom',
-    price: 350,
+    desc: 'Cherry blossom pink tiles with rose fever aura',
+    accent: '#ff9ff3',
+    feverAura: 'rgba(255, 159, 243, 0.45)',
     unlocked: false,
-    gradient: ['#4a1c31', '#1f0813'],
-    accent: '#ff78ae',
-    feverBorder: 'linear-gradient(45deg, #ff78ae, #ffb8d2, #ff78ae)',
-    desc: 'Soft pink Japanese cherry blossom theme'
+    price: 450
   },
   {
-    id: 'gold',
-    name: 'Golden Empire',
-    price: 600,
+    id: 'solana',
+    name: 'Solana Purple',
+    desc: 'Deep violet tiles with Solana gradient fever aura',
+    accent: '#9945FF',
+    feverAura: 'rgba(153, 69, 255, 0.5)',
     unlocked: false,
-    gradient: ['#3e2d09', '#171002'],
-    accent: '#ffd166',
-    feverBorder: 'linear-gradient(45deg, #ffd166, #fffc66, #ff9f43)',
-    desc: 'Luxurious royal gold leaf theme'
+    price: 600
+  },
+  {
+    id: 'matrix',
+    name: 'Emerald Matrix',
+    desc: 'Matrix green tiles with cyber grid fever aura',
+    accent: '#1dd1a1',
+    feverAura: 'rgba(29, 209, 161, 0.45)',
+    unlocked: false,
+    price: 500
+  },
+  {
+    id: 'inferno',
+    name: 'Inferno Flame',
+    desc: 'Fiery crimson tiles with blaze orange fever aura',
+    accent: '#ff6b6b',
+    feverAura: 'rgba(255, 107, 107, 0.5)',
+    unlocked: false,
+    price: 750
   }
-];
-
-export const SOUND_PACKS = [
-  { id: 'piano', name: 'Grand Piano', price: 0, unlocked: true, type: 'sine' },
-  { id: 'synth', name: '80s Synthesizer', price: 250, unlocked: false, type: 'sawtooth' },
-  { id: 'marimba', name: 'Chime Marimba', price: 400, unlocked: false, type: 'triangle' }
 ];

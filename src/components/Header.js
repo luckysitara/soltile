@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, StatusBar } from 'react-native';
 
-export default function Header({ coins = 0, currentSong = {}, diffKey = 'normal', onToggleDiff, onOpenSongs, onOpenShop }) {
+export default function Header({ coins = 0, currentSong = {}, diffKey = 'normal', onToggleDiff, onOpenSongs, onOpenShop, onOpenBattle }) {
   const songTitle = currentSong?.title || 'Sunflower';
   const songComposer = currentSong?.composer || 'Post Malone & Swae Lee';
 
@@ -11,7 +11,14 @@ export default function Header({ coins = 0, currentSong = {}, diffKey = 'normal'
     hard: '#ff6b6b',
   };
 
+  const diffBgColors = {
+    easy: 'rgba(29, 209, 161, 0.2)',
+    normal: 'rgba(72, 219, 251, 0.2)',
+    hard: 'rgba(255, 107, 107, 0.2)',
+  };
+
   const diffColor = diffColors[diffKey] || '#48dbfb';
+  const diffBgColor = diffBgColors[diffKey] || 'rgba(72, 219, 251, 0.2)';
 
   return (
     <View style={styles.container}>
@@ -22,8 +29,12 @@ export default function Header({ coins = 0, currentSong = {}, diffKey = 'normal'
       </TouchableOpacity>
 
       <View style={styles.rightActions}>
+        <TouchableOpacity style={styles.battleBtn} onPress={onOpenBattle} activeOpacity={0.8}>
+          <Text style={styles.battleText}>⚔️ 1v1</Text>
+        </TouchableOpacity>
+
         <TouchableOpacity 
-          style={[styles.diffBtn, { borderColor: diffColor, backgroundColor: diffColor + '22' }]} 
+          style={[styles.diffBtn, { borderColor: diffColor, backgroundColor: diffBgColor }]} 
           onPress={onToggleDiff} 
           activeOpacity={0.8}
         >
@@ -44,51 +55,72 @@ export default function Header({ coins = 0, currentSong = {}, diffKey = 'normal'
   );
 }
 
+const statusBarHeight = Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0;
+
 const styles = StyleSheet.create({
-  safeArea: {
-    backgroundColor: '#070710',
-  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: '#0c0c1a',
+    paddingTop: statusBarHeight + 12,
+    paddingBottom: 12,
+    backgroundColor: '#0c0c1e',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: 'rgba(255,255,255,0.08)',
   },
   songSelectorBtn: {
     flex: 1,
     paddingRight: 12,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
   },
   songTag: {
     color: '#48dbfb',
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 9,
+    fontWeight: '900',
     letterSpacing: 1.5,
   },
   songTitle: {
     color: '#ffffff',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '900',
     marginTop: 1,
   },
   songComposer: {
     color: 'rgba(255,255,255,0.5)',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '600',
   },
   rightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+  },
+  battleBtn: {
+    backgroundColor: 'rgba(255,159,67,0.18)',
+    borderColor: 'rgba(255,159,67,0.4)',
+    borderWidth: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 7,
+    borderRadius: 16,
+    marginRight: 5,
+  },
+  battleText: {
+    color: '#ff9f43',
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1,
   },
   diffBtn: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
     borderRadius: 16,
     borderWidth: 1,
+    marginRight: 5,
   },
   diffText: {
     fontSize: 10,
@@ -98,40 +130,40 @@ const styles = StyleSheet.create({
   shopBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(115,103,240,0.2)',
+    backgroundColor: 'rgba(115,103,240,0.18)',
     borderColor: 'rgba(115,103,240,0.4)',
     borderWidth: 1,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingVertical: 7,
+    borderRadius: 16,
+    marginRight: 5,
   },
   shopIcon: {
-    fontSize: 12,
+    fontSize: 11,
+    marginRight: 3,
   },
   shopText: {
     color: '#7367f0',
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 10,
+    fontWeight: '900',
     letterSpacing: 1,
   },
   coinPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     backgroundColor: 'rgba(255,209,102,0.15)',
-    borderColor: 'rgba(255,209,102,0.3)',
+    borderColor: 'rgba(255,209,102,0.35)',
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 16,
   },
   coinIcon: {
-    fontSize: 13,
+    fontSize: 11,
   },
   coinVal: {
     color: '#ffd166',
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 11,
+    fontWeight: '900',
   },
 });

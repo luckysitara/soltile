@@ -28,10 +28,10 @@ export default function SongSelectModal({ visible, currentSong, unlockedSongs, c
         }}
       >
         <View style={styles.cardHeader}>
-          <View style={[styles.genreBadge, { backgroundColor: item.color + '33', borderColor: item.color }]}>
-            <Text style={[styles.genreText, { color: item.accent }]}>{item.genre.toUpperCase()}</Text>
+          <View style={[styles.genreBadge, { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: item.color || '#48dbfb' }]}>
+            <Text style={[styles.genreText, { color: item.accent || '#48dbfb' }]}>{(item.genre || 'POP').toUpperCase()}</Text>
           </View>
-          <Text style={styles.starsText}>{renderStars(item.stars)}</Text>
+          <Text style={styles.starsText}>{renderStars(item.stars || 3)}</Text>
         </View>
 
         <Text style={styles.titleText}>{item.title}</Text>
@@ -130,7 +130,6 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingBottom: 40,
-    gap: 14,
   },
   card: {
     backgroundColor: 'rgba(255,255,255,0.05)',
@@ -138,6 +137,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.12)',
+    marginBottom: 14,
   },
   cardSelected: {
     backgroundColor: 'rgba(79, 172, 254, 0.15)',

@@ -1,13 +1,16 @@
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
 
-export default function GameOverModal({ visible, stats, song, diffKey = 'normal', bestScore = 0, isNewBest = false, onRestart, onChangeSong }) {
+export default function GameOverModal({ visible, stats, song, diffKey = 'normal', bestScore = 0, isNewBest = false, battleRival = null, onRestart, onChangeSong }) {
   if (!stats || !song) return null;
 
   const accuracyVal = typeof stats.accuracy === 'number' ? stats.accuracy : 0;
   const scoreVal = typeof stats.score === 'number' ? stats.score : 0;
   const comboVal = typeof stats.maxCombo === 'number' ? stats.maxCombo : 0;
   const coinsVal = typeof stats.coinsEarned === 'number' ? stats.coinsEarned : 0;
+
+  const starsCount = stats.stars || (accuracyVal > 90 ? 3 : accuracyVal > 60 ? 2 : 1);
+  const crownsCount = stats.crowns || 0;
 
   const calculateGrade = (acc) => {
     if (acc >= 98) return { letter: 'SSS', color: '#feca57' };
@@ -20,16 +23,31 @@ export default function GameOverModal({ visible, stats, song, diffKey = 'normal'
 
   const grade = calculateGrade(accuracyVal);
 
+  const renderRankBadge = () => {
+    if (crownsCount > 0) return '👑'.repeat(crownsCount);
+    return '⭐'.repeat(starsCount);
+  };
+
+  const isBattleWin = battleRival && scoreVal > (battleRival.baseAccuracy * 35);
+
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
       <SafeAreaView style={styles.overlay}>
         <View style={styles.card}>
-          <Text style={styles.titleText}>{isNewBest ? '🏆 NEW BEST SCORE!' : 'GAME OVER'}</Text>
-          <Text style={styles.songSub}>{(song?.title || 'Für Elise')} • {(diffKey || 'NORMAL').toUpperCase()}</Text>
+          {battleRival ? (
+            <Text style={[styles.titleText, { color: isBattleWin ? '#1dd1a1' : '#ff6b6b' }]}>
+              {isBattleWin ? '⚔️ BATTLE VICTORY!' : '⚔️ BATTLE DEFEAT'}
+            </Text>
+          ) : (
+            <Text style={styles.titleText}>{isNewBest ? '🏆 NEW BEST SCORE!' : 'GAME OVER'}</Text>
+          )}
+
+          <Text style={styles.songSub}>{(song?.title || 'Sunflower')} • {(diffKey || 'NORMAL').toUpperCase()}</Text>
 
           <View style={[styles.gradeBadge, { borderColor: grade.color }]}>
             <Text style={[styles.gradeText, { color: grade.color }]}>{grade.letter}</Text>
             <Text style={styles.accSub}>{accuracyVal.toFixed(1)}% ACCURACY</Text>
+            <Text style={styles.starsSub}>{renderRankBadge()}</Text>
           </View>
 
           <View style={styles.statsGrid}>
@@ -117,6 +135,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginTop: 2,
   },
+  starsSub: {
+    fontSize: 12,
+    marginTop: 3,
+  },
   statsGrid: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -146,7 +168,6 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: 'row',
-    gap: 12,
     width: '100%',
   },
   secondaryBtn: {
@@ -157,6 +178,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
     alignItems: 'center',
+    marginRight: 12,
   },
   secondaryBtnText: {
     color: '#ffffff',

@@ -141,7 +141,6 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingBottom: 40,
-    gap: 14,
   },
   card: {
     backgroundColor: 'rgba(255,255,255,0.05)',
@@ -149,6 +148,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.12)',
+    marginBottom: 14,
   },
   cardEquipped: {
     backgroundColor: 'rgba(115,103,240,0.15)',
@@ -158,7 +158,6 @@ const styles = StyleSheet.create({
   colorPreviewRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     marginBottom: 6,
   },
   colorBox: {
@@ -167,6 +166,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 2,
     borderColor: '#ffffff',
+    marginRight: 10,
   },
   skinName: {
     color: '#ffffff',
