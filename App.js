@@ -28,9 +28,9 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <View style={{ flex: 1, backgroundColor: '#05050a', padding: 24, justifyContent: 'center', alignItems: 'center' }}>
-          <Text style={{ color: '#ff4757', fontSize: 22, fontWeight: '900', marginBottom: 12 }}>⚠️ App Diagnostic Notice</Text>
+          <Text style={{ color: '#ff4757', fontSize: 22, fontWeight: '900', marginBottom: 12 }}>⚠️ Diagnostic Notice</Text>
           <Text style={{ color: '#ffffff', fontSize: 14, fontWeight: '700', marginBottom: 16, textAlign: 'center' }}>
-            {this.state.error ? this.state.error.toString() : 'Unknown Startup Exception'}
+            {this.state.error ? this.state.error.toString() : 'Unknown Exception'}
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, textAlign: 'left' }}>
             {this.state.errorInfo ? JSON.stringify(this.state.errorInfo.componentStack) : ''}
@@ -67,7 +67,7 @@ function MainApp() {
   const [gameStats, setGameStats] = useState(null);
   const [bestScore, setBestScore] = useState(0);
   const [isNewBest, setIsNewBest] = useState(false);
-  const [gameKey, setGameKey] = useState(0); // forces canvas reset on play again
+  const [gameKey, setGameKey] = useState(0);
 
   useEffect(() => {
     loadData();

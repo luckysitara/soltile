@@ -1,9 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, useWindowDimensions, Platform } from 'react-native';
-import Svg, { Polygon, Rect, Line, Circle, Text as SvgText, G, Defs, LinearGradient, Stop } from 'react-native-svg';
-import * as Haptics from 'expo-haptics';
-import { Audio } from 'expo-av';
-import { AUDIO_DATA } from '../data/audioData';
+import { StyleSheet, View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { SKINS } from '../data/skins';
 
 const DIFFICULTIES = {
@@ -20,7 +16,6 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
   const config = DIFFICULTIES[diffKey] || DIFFICULTIES.normal;
   const skinObj = SKINS.find(s => s?.id === skinId) || SKINS[0] || {};
   const accentColor = skinObj?.accent || '#48dbfb';
-  const feverAuraColor = skinObj?.feverAura || 'rgba(72, 219, 251, 0.4)';
 
   const [gameState, setGameState] = useState('menu'); // menu, countdown, playing, gameover
   const [countdownNum, setCountdownNum] = useState(3);
@@ -29,13 +24,9 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
   const [lives, setLives] = useState(config.maxLives);
   const [feverMeter, setFeverMeter] = useState(0);
   const [isFever, setIsFever] = useState(false);
-  const [comboPop, setComboPop] = useState(null);
 
   const [tiles, setTiles] = useState([]);
 
-  const soundObjRef = useRef(null);
-  const audioCtxRef = useRef(null);
-  const noteIndexRef = useRef(0);
   const speedRef = useRef(config.baseSpeed);
   const distSinceSpawnRef = useRef(0);
   const tilesRef = useRef([]);
@@ -44,112 +35,18 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
   const maxComboRef = useRef(0);
   const livesRef = useRef(config.maxLives);
   const stateRef = useRef('menu');
-  const songNotes = song?.notes || [293.66, 329.63, 369.99, 440.00];
 
   const lanes = 4;
-  const trackWidth = Math.min(screenWidth, 520);
+  const trackWidth = Math.min(screenWidth, 480);
   const trackHeight = screenHeight;
   const hitLineY = Math.round(trackHeight * 0.72);
-  const topWidthRatio = 0.62;
-
-  const getLaneBounds = (lane, y) => {
-    const safeH = trackHeight > 0 ? trackHeight : 800;
-    const safeW = trackWidth > 0 ? trackWidth : 360;
-    const t = Math.max(0, Math.min(1, y / safeH));
-    const ratio = topWidthRatio + (1 - topWidthRatio) * t;
-    const totalW = safeW * ratio;
-    const xOffset = (safeW - totalW) / 2;
-    const laneW = totalW / lanes;
-    return { left: isNaN(xOffset) ? 0 : xOffset + lane * laneW, width: isNaN(laneW) ? 80 : laneW };
-  };
+  const laneWidth = trackWidth / lanes;
 
   useEffect(() => {
     stateRef.current = gameState;
   }, [gameState]);
 
-  // Configure Native iOS & Android Audio Session Mode
-  useEffect(() => {
-    const setupAudio = async () => {
-      try {
-        if (Platform.OS !== 'web' && Audio && Audio.setAudioModeAsync) {
-          await Audio.setAudioModeAsync({
-            allowsRecordingIOS: false,
-            staysActiveInBackground: false,
-            playsInSilentModeIOS: true,
-            shouldDuckAndroid: true,
-          });
-        }
-      } catch (e) {}
-    };
-    setupAudio();
-  }, []);
-
-  // Web Audio Context Setup
-  const getAudioContext = () => {
-    if (audioCtxRef.current) return audioCtxRef.current;
-    try {
-      const AudioCtxClass = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
-      if (AudioCtxClass) {
-        audioCtxRef.current = new AudioCtxClass();
-      }
-    } catch(e) {}
-    return audioCtxRef.current;
-  };
-
-  const playPianoNote = (freq) => {
-    const ctx = getAudioContext();
-    if (ctx && ctx.state === 'suspended') {
-      try { ctx.resume(); } catch(e) {}
-    }
-
-    const noteFreq = freq || songNotes[noteIndexRef.current % songNotes.length];
-    noteIndexRef.current++;
-
-    if (!ctx) return;
-
-    try {
-      const t = ctx.currentTime;
-      const osc1 = ctx.createOscillator();
-      const g1 = ctx.createGain();
-      osc1.type = 'sine';
-      osc1.frequency.value = noteFreq;
-      g1.gain.setValueAtTime(0.001, t);
-      g1.gain.exponentialRampToValueAtTime(0.5, t + 0.008);
-      g1.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-
-      const osc2 = ctx.createOscillator();
-      const g2 = ctx.createGain();
-      osc2.type = 'triangle';
-      osc2.frequency.value = noteFreq * 2;
-      g2.gain.setValueAtTime(0.001, t);
-      g2.gain.exponentialRampToValueAtTime(0.2, t + 0.008);
-      g2.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-
-      osc1.connect(g1); g1.connect(ctx.destination);
-      osc2.connect(g2); g2.connect(ctx.destination);
-
-      osc1.start(t); osc1.stop(t + 0.5);
-      osc2.start(t); osc2.stop(t + 0.4);
-    } catch (e) {}
-  };
-
-  const triggerHaptic = (type) => {
-    if (Platform.OS === 'web') return;
-    try {
-      if (Haptics && Haptics.impactAsync) {
-        if (type === 'light') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        else if (type === 'error') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-        else if (type === 'success') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      }
-    } catch (e) {}
-  };
-
   const startGame = () => {
-    try {
-      const ctx = getAudioContext();
-      if (ctx && ctx.state === 'suspended') ctx.resume();
-    } catch(e) {}
-
     setGameState('countdown');
     setCountdownNum(3);
     scoreRef.current = 0;
@@ -164,7 +61,6 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     setFeverMeter(0);
     setIsFever(false);
 
-    // Initial 3D Tiles starting from top of track
     tilesRef.current = [
       { id: 't0', lane: 1, y: -160, height: 160, hit: false, failed: false, isHold: false, isHeart: false, isStar: false },
       { id: 't1', lane: 2, y: -480, height: 160, hit: false, failed: false, isHold: false, isHeart: false, isStar: false },
@@ -177,7 +73,6 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
       count--;
       if (count > 0) {
         setCountdownNum(count);
-        playPianoNote(440 + (3 - count) * 80);
       } else {
         clearInterval(interval);
         setGameState('playing');
@@ -219,7 +114,6 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     distSinceSpawnRef.current = 0;
   };
 
-  // 60 FPS Native Animation Loop
   useEffect(() => {
     let animationFrameId;
 
@@ -237,7 +131,6 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
           const t = tilesRef.current[i];
           t.y += speedRef.current;
 
-          // Fail ONLY if tile passes completely past the bottom hit line untouched!
           if (!t.hit && !t.failed && t.y > hitLineY + 60) {
             t.failed = true;
             handleMiss(t);
@@ -262,14 +155,12 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
   const handleMiss = (tile) => {
     comboRef.current = 0;
     setCombo(0);
-    triggerHaptic('error');
 
     livesRef.current = Math.max(0, livesRef.current - 1);
     setLives(livesRef.current);
 
     if (livesRef.current <= 0) {
       setGameState('gameover');
-      triggerHaptic('error');
       if (onGameOver) {
         onGameOver({
           score: scoreRef.current,
@@ -301,21 +192,15 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     if (!targetTile) return;
 
     targetTile.hit = true;
-    playPianoNote();
-    triggerHaptic('light');
 
     comboRef.current += 1;
     if (comboRef.current > maxComboRef.current) maxComboRef.current = comboRef.current;
     setCombo(comboRef.current);
 
     let basePts = 60;
-    if (minDist < 22) {
-      basePts = 200;
-    } else if (minDist < 50) {
-      basePts = 150;
-    } else if (minDist < 100) {
-      basePts = 100;
-    }
+    if (minDist < 22) basePts = 200;
+    else if (minDist < 50) basePts = 150;
+    else if (minDist < 100) basePts = 100;
 
     const multiplier = 1 + Math.floor(comboRef.current / 10) * 0.4;
     const hitScore = Math.floor(basePts * multiplier * (isFever ? 2 : 1));
@@ -326,7 +211,6 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
     if (targetTile.isHeart && livesRef.current < config.maxLives) {
       livesRef.current += 1;
       setLives(livesRef.current);
-      triggerHaptic('success');
     }
 
     if (targetTile.isStar) {
@@ -340,137 +224,58 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
         return next;
       });
     }
-
-    if (comboRef.current > 0 && comboRef.current % 10 === 0) {
-      setComboPop(comboRef.current);
-      setTimeout(() => setComboPop(null), 600);
-    }
   };
 
   return (
     <View style={styles.container}>
-      <Svg width={trackWidth} height={trackHeight} style={styles.svgTrack}>
-        <Defs>
-          <LinearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#05050a" />
-            <Stop offset="0.5" stopColor={isFever ? feverAuraColor : '#0c0c1e'} />
-            <Stop offset="1" stopColor="#05050a" />
-          </LinearGradient>
+      {/* 4 Corridor Tracks */}
+      <View style={[styles.track, { width: trackWidth, height: trackHeight }]}>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} style={[styles.lane, { left: i * laneWidth, width: laneWidth }]} />
+        ))}
 
-          <LinearGradient id="hitLineGrad" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="transparent" />
-            <Stop offset="0.5" stopColor={accentColor} />
-            <Stop offset="1" stopColor="transparent" />
-          </LinearGradient>
-        </Defs>
+        {/* Target Hit Line */}
+        <View style={[styles.hitLine, { top: hitLineY, width: trackWidth, borderColor: accentColor }]} />
 
-        <Rect x="0" y="0" width={trackWidth} height={trackHeight} fill="url(#bgGrad)" />
-
-        {(() => {
-          const topL = getLaneBounds(0, 0);
-          const botL = getLaneBounds(0, trackHeight);
-          const topR = getLaneBounds(lanes - 1, 0);
-          const botR = getLaneBounds(lanes - 1, trackHeight);
-
-          return (
-            <G>
-              <Polygon
-                points={`0,0 ${topL.left},0 ${botL.left},${trackHeight} 0,${trackHeight}`}
-                fill="rgba(10,6,26,0.45)"
-              />
-              <Polygon
-                points={`${trackWidth},0 ${topR.left + topR.width},0 ${botR.left + botR.width},${trackHeight} ${trackWidth},${trackHeight}`}
-                fill="rgba(10,6,26,0.45)"
-              />
-            </G>
-          );
-        })()}
-
-        {[0, 1, 2, 3, 4].map((i) => {
-          const topB = getLaneBounds(0, 0);
-          const botB = getLaneBounds(0, trackHeight);
-          const xTop = topB.left + (i / lanes) * (trackWidth - 2 * topB.left);
-          const xBot = botB.left + (i / lanes) * (trackWidth - 2 * botB.left);
-
-          return (
-            <Line
-              key={i}
-              x1={xTop}
-              y1="0"
-              x2={xBot}
-              y2={trackHeight}
-              stroke="rgba(255,255,255,0.20)"
-              strokeWidth="1.5"
-            />
-          );
-        })}
-
-        <Line
-          x1="0"
-          y1={hitLineY}
-          x2={trackWidth}
-          y2={hitLineY}
-          stroke="url(#hitLineGrad)"
-          strokeWidth="3"
-          strokeDasharray={[9, 9]}
-        />
-
+        {/* Render Falling Tiles */}
         {tiles.map((t) => {
           if (t.hit) return null;
-          const pad = 3;
-          const top = getLaneBounds(t.lane, t.y);
-          const bot = getLaneBounds(t.lane, t.y + t.height);
-
-          const tl = { x: top.left + pad, y: t.y };
-          const tr = { x: top.left + top.width - pad, y: t.y };
-          const br = { x: bot.left + bot.width - pad, y: t.y + t.height };
-          const bl = { x: bot.left + pad, y: t.y + t.height };
-          const depth = 6;
-
-          const color = t.failed ? '#6a2f2f' : t.isHeart ? '#ff4757' : t.isStar ? '#ffd166' : accentColor;
+          const left = t.lane * laneWidth + 4;
+          const w = laneWidth - 8;
+          const tileBg = t.failed ? '#6a2f2f' : t.isHeart ? '#ff4757' : t.isStar ? '#ffd166' : accentColor;
 
           return (
-            <G key={t.id}>
-              <Polygon
-                points={`${tr.x},${tr.y} ${br.x},${br.y} ${br.x + depth},${br.y + depth} ${tr.x + depth},${tr.y + depth}`}
-                fill={t.failed ? 'rgba(60,10,10,0.85)' : 'rgba(0,0,0,0.55)'}
-              />
-              <Polygon
-                points={`${bl.x},${bl.y} ${br.x},${br.y} ${br.x + depth},${br.y + depth} ${bl.x + depth},${bl.y + depth}`}
-                fill={t.failed ? 'rgba(50,8,8,0.8)' : 'rgba(0,0,0,0.45)'}
-              />
-              <Polygon
-                points={`${tl.x},${tl.y} ${tr.x},${tr.y} ${br.x},${br.y} ${bl.x},${bl.y}`}
-                fill={color}
-                opacity={t.failed ? 0.4 : 0.95}
-                stroke="rgba(255,255,255,0.4)"
-                strokeWidth="1.5"
-              />
-
-              {t.isHeart && (
-                <SvgText x={(tl.x + tr.x + bl.x + br.x) / 4} y={(tl.y + tr.y + bl.y + br.y) / 4 + 6} fill="#fff" fontSize="22" textAnchor="middle">
-                  💖
-                </SvgText>
-              )}
-              {t.isStar && (
-                <SvgText x={(tl.x + tr.x + bl.x + br.x) / 4} y={(tl.y + tr.y + bl.y + br.y) / 4 + 6} fill="#fff" fontSize="22" textAnchor="middle">
-                  ⭐
-                </SvgText>
-              )}
-            </G>
+            <View
+              key={t.id}
+              style={[
+                styles.tile,
+                {
+                  left,
+                  top: t.y,
+                  width: w,
+                  height: t.height,
+                  backgroundColor: tileBg,
+                  opacity: t.failed ? 0.4 : 0.95,
+                }
+              ]}
+            >
+              {t.isHeart && <Text style={styles.tileIcon}>💖</Text>}
+              {t.isStar && <Text style={styles.tileIcon}>⭐</Text>}
+            </View>
           );
         })}
-      </Svg>
 
-      <View style={styles.touchOverlay}>
-        {[0, 1, 2, 3].map((laneIdx) => (
-          <TouchableOpacity
-            key={laneIdx}
-            style={styles.laneTouchArea}
-            activeOpacity={0.85}
-            onPressIn={() => handleLaneTap(laneIdx)}
-          />
-        ))}
+        {/* 4 Transparent Touch Columns */}
+        <View style={styles.touchOverlay}>
+          {[0, 1, 2, 3].map((laneIdx) => (
+            <TouchableOpacity
+              key={laneIdx}
+              style={styles.touchCol}
+              activeOpacity={0.85}
+              onPressIn={() => handleLaneTap(laneIdx)}
+            />
+          ))}
+        </View>
       </View>
 
       {/* Start Screen Overlay */}
@@ -491,7 +296,7 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
         </View>
       )}
 
-      {/* Playing HUD */}
+      {/* HUD Header */}
       {gameState === 'playing' && (
         <View style={styles.hudHeader}>
           <View>
@@ -511,14 +316,6 @@ export default function GameCanvas({ song = {}, diffKey = 'normal', skinId = 'ne
           )}
         </View>
       )}
-
-      {/* Combo Pop Milestone */}
-      {comboPop !== null && (
-        <View style={styles.comboPopWrap}>
-          <Text style={styles.comboNum}>{comboPop}</Text>
-          <Text style={styles.comboLabel}>COMBO</Text>
-        </View>
-      )}
     </View>
   );
 }
@@ -530,12 +327,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  svgTrack: {
+  track: {
+    position: 'relative',
+    backgroundColor: '#0c0c1e',
+    overflow: 'hidden',
+  },
+  lane: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
     bottom: 0,
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(255,255,255,0.12)',
+  },
+  hitLine: {
+    position: 'absolute',
+    left: 0,
+    borderBottomWidth: 3,
+    borderStyle: 'dashed',
+    zIndex: 5,
+  },
+  tile: {
+    position: 'absolute',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 4,
+  },
+  tileIcon: {
+    fontSize: 22,
   },
   touchOverlay: {
     position: 'absolute',
@@ -546,7 +367,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     zIndex: 10,
   },
-  laneTouchArea: {
+  touchCol: {
     flex: 1,
     height: '100%',
   },
@@ -605,9 +426,6 @@ const styles = StyleSheet.create({
   countdownText: {
     fontSize: 90,
     fontWeight: '900',
-    textShadowColor: 'rgba(255,255,255,0.6)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 20,
   },
   hudHeader: {
     position: 'absolute',
@@ -653,25 +471,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '900',
     letterSpacing: 1,
-  },
-  comboPopWrap: {
-    position: 'absolute',
-    top: '25%',
-    alignItems: 'center',
-    zIndex: 14,
-  },
-  comboNum: {
-    color: '#ffffff',
-    fontSize: 54,
-    fontWeight: '900',
-    textShadowColor: 'rgba(255,255,255,0.8)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 15,
-  },
-  comboLabel: {
-    color: '#ffd166',
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 3,
   },
 });
