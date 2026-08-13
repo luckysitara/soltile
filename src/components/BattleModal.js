@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
+import { Modal, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { getRandomRival } from '../utils/battleRivals';
 
 export default function BattleModal({ visible, song, diffKey = 'normal', onClose, onStartBattle }) {
@@ -13,7 +13,7 @@ export default function BattleModal({ visible, song, diffKey = 'normal', onClose
 
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
-      <SafeAreaView style={styles.overlay}>
+      <View style={styles.overlay}>
         <View style={styles.card}>
           <View style={styles.topHeader}>
             <Text style={styles.badgeText}>⚔️ 1v1 RHYTHM BATTLE</Text>
@@ -58,7 +58,7 @@ export default function BattleModal({ visible, song, diffKey = 'normal', onClose
             </TouchableOpacity>
           </View>
         </View>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }

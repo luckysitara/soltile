@@ -158,6 +158,16 @@ function MainApp() {
     setShowGameOverModal(true);
   };
 
+  const handleRevive = async () => {
+    if (coins < 50) return;
+    const remainingCoins = await StorageService.deductCoins(50);
+    if (remainingCoins !== false) {
+      setCoins(remainingCoins);
+      setShowGameOverModal(false);
+      setGameKey(prev => prev + 1);
+    }
+  };
+
   const handleToggleDiff = async () => {
     const diffs = ['easy', 'normal', 'hard'];
     const nextDiff = diffs[(diffs.indexOf(diffKey) + 1) % diffs.length];
@@ -192,6 +202,7 @@ function MainApp() {
           song={currentSong}
           diffKey={diffKey}
           skinId={selectedSkin}
+          battleRival={activeBattleRival}
           onGameOver={handleGameOver}
         />
       </View>
@@ -201,6 +212,7 @@ function MainApp() {
         currentSong={currentSong}
         unlockedSongs={unlockedSongs}
         coins={coins}
+        diffKey={diffKey}
         onClose={() => setShowSongsModal(false)}
         onSelectSong={handleSelectSong}
         onUnlockSong={handleUnlockSong}
@@ -228,11 +240,13 @@ function MainApp() {
         visible={showGameOverModal}
         stats={gameStats}
         song={currentSong}
+        coins={coins}
         diffKey={diffKey}
         bestScore={bestScore}
         isNewBest={isNewBest}
         battleRival={activeBattleRival}
         onRestart={handleRestart}
+        onRevive={handleRevive}
         onChangeSong={() => {
           setShowGameOverModal(false);
           setShowSongsModal(true);

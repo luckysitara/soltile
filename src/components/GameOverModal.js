@@ -1,7 +1,19 @@
 import React from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
+import { Modal, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
-export default function GameOverModal({ visible, stats, song, diffKey = 'normal', bestScore = 0, isNewBest = false, battleRival = null, onRestart, onChangeSong }) {
+export default function GameOverModal({
+  visible,
+  stats,
+  song,
+  coins = 0,
+  diffKey = 'normal',
+  bestScore = 0,
+  isNewBest = false,
+  battleRival = null,
+  onRestart,
+  onRevive,
+  onChangeSong
+}) {
   if (!stats || !song) return null;
 
   const accuracyVal = typeof stats.accuracy === 'number' ? stats.accuracy : 0;
@@ -29,10 +41,11 @@ export default function GameOverModal({ visible, stats, song, diffKey = 'normal'
   };
 
   const isBattleWin = battleRival && scoreVal > (battleRival.baseAccuracy * 35);
+  const canRevive = coins >= 50;
 
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
-      <SafeAreaView style={styles.overlay}>
+      <View style={styles.overlay}>
         <View style={styles.card}>
           {battleRival ? (
             <Text style={[styles.titleText, { color: isBattleWin ? '#1dd1a1' : '#ff6b6b' }]}>
@@ -67,6 +80,20 @@ export default function GameOverModal({ visible, stats, song, diffKey = 'normal'
             </View>
           </View>
 
+          {/* Magic Tiles Revive Option */}
+          {onRevive && (
+            <TouchableOpacity
+              style={[styles.reviveBtn, !canRevive && styles.reviveBtnDisabled]}
+              onPress={onRevive}
+              disabled={!canRevive}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.reviveText}>
+                {canRevive ? '💖 REVIVE & CONTINUE (🪙 50)' : 'NEED 🪙 50 TO REVIVE'}
+              </Text>
+            </TouchableOpacity>
+          )}
+
           <View style={styles.actionRow}>
             <TouchableOpacity style={styles.secondaryBtn} onPress={onChangeSong}>
               <Text style={styles.secondaryBtnText}>TRACKS</Text>
@@ -77,7 +104,7 @@ export default function GameOverModal({ visible, stats, song, diffKey = 'normal'
             </TouchableOpacity>
           </View>
         </View>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }
@@ -148,7 +175,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 24,
+    marginBottom: 16,
   },
   statBox: {
     alignItems: 'center',
@@ -165,6 +192,25 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 1,
     marginTop: 4,
+  },
+  reviveBtn: {
+    width: '100%',
+    backgroundColor: 'rgba(255,71,87,0.2)',
+    borderColor: '#ff4757',
+    borderWidth: 1.5,
+    paddingVertical: 12,
+    borderRadius: 20,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  reviveBtnDisabled: {
+    opacity: 0.4,
+  },
+  reviveText: {
+    color: '#ff4757',
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 1,
   },
   actionRow: {
     flexDirection: 'row',

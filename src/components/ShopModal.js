@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView } from 'react-native';
+import { Modal, View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { SKINS } from '../data/skins';
 
 export default function ShopModal({ visible, selectedSkin, unlockedSkins, coins, onClose, onSelectSkin, onUnlockSkin }) {
@@ -22,17 +22,29 @@ export default function ShopModal({ visible, selectedSkin, unlockedSkins, coins,
           }
         }}
       >
-        <View style={styles.colorPreviewRow}>
-          <View style={[styles.colorBox, { backgroundColor: item.accent }]} />
-          <Text style={styles.skinName}>{item.name}</Text>
+        <View style={styles.topRow}>
+          <View style={styles.colorPreviewRow}>
+            <View style={[styles.colorBox, { backgroundColor: item.accent, shadowColor: item.accent }]} />
+            <View>
+              <Text style={styles.skinName}>{item.name}</Text>
+              <Text style={styles.descText}>{item.desc}</Text>
+            </View>
+          </View>
         </View>
 
-        <Text style={styles.descText}>{item.desc}</Text>
+        {/* Mini Visual Preview of Tile and Fever Aura */}
+        <View style={styles.visualPreviewBox}>
+          <View style={[styles.feverPreview, { backgroundColor: item.feverAura }]} />
+          <View style={[styles.miniTile, { backgroundColor: item.accent, borderColor: '#ffffff' }]}>
+            <Text style={styles.miniTileText}>♫</Text>
+          </View>
+          <Text style={styles.previewLabel}>TILE & AURA PREVIEW</Text>
+        </View>
 
         <View style={styles.cardFooter}>
           {isUnlocked ? (
             <View style={[styles.statusBadge, isEquipped ? styles.badgeEquipped : styles.badgeUnlocked]}>
-              <Text style={styles.statusText}>{isEquipped ? 'EQUIPPED' : 'EQUIP'}</Text>
+              <Text style={styles.statusText}>{isEquipped ? 'EQUIPPED' : 'EQUIP SKIN'}</Text>
             </View>
           ) : (
             <View style={styles.unlockBtn}>
@@ -46,7 +58,7 @@ export default function ShopModal({ visible, selectedSkin, unlockedSkins, coins,
 
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
-      <SafeAreaView style={styles.overlay}>
+      <View style={styles.overlay}>
         <View style={styles.modalCard}>
           <View style={styles.topBar}>
             <View>
@@ -59,7 +71,7 @@ export default function ShopModal({ visible, selectedSkin, unlockedSkins, coins,
           </View>
 
           <View style={styles.coinHeader}>
-            <Text style={styles.coinText}>YOUR BALANCE: 🪙 {coins.toLocaleString()}</Text>
+            <Text style={styles.coinText}>BALANCE: 🪙 {coins.toLocaleString()}</Text>
           </View>
 
           <FlatList
@@ -70,7 +82,7 @@ export default function ShopModal({ visible, selectedSkin, unlockedSkins, coins,
             showsVerticalScrollIndicator={false}
           />
         </View>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }
@@ -143,7 +155,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   card: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
@@ -155,22 +167,28 @@ const styles = StyleSheet.create({
     borderColor: '#7367f0',
     borderWidth: 2,
   },
+  topRow: {
+    marginBottom: 10,
+  },
   colorPreviewRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
   },
   colorBox: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     borderWidth: 2,
     borderColor: '#ffffff',
-    marginRight: 10,
+    marginRight: 12,
+    elevation: 4,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.8,
+    shadowRadius: 4,
   },
   skinName: {
     color: '#ffffff',
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '900',
   },
   descText: {
@@ -179,8 +197,45 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
+  visualPreviewBox: {
+    position: 'relative',
+    height: 48,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    borderRadius: 12,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  feverPreview: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  miniTile: {
+    width: 60,
+    height: 28,
+    borderRadius: 6,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  miniTileText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  previewLabel: {
+    position: 'absolute',
+    bottom: 2,
+    right: 8,
+    color: 'rgba(255,255,255,0.35)',
+    fontSize: 8,
+    fontWeight: '900',
+    letterSpacing: 1,
+  },
   cardFooter: {
-    marginTop: 14,
+    marginTop: 12,
     alignItems: 'flex-end',
   },
   statusBadge: {
