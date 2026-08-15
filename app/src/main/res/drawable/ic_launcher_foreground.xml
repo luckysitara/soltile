@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Tile 1 (Cyan Neon Tile) -->
+    <path
+        android:pathData="M24,28 h16 v22 h-16 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="24"
+                android:startY="28"
+                android:endX="40"
+                android:endY="50"
+                android:type="linear">
+                <item android:color="#00E5FF" android:offset="0.0" />
+                <item android:color="#0088FF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Tile 1 highlight -->
+    <path
+        android:fillColor="#80FFFFFF"
+        android:pathData="M26,30 h12 v3 h-12 z" />
+
+    <!-- Tile 2 (Magenta / Purple Long Tile) -->
+    <path
+        android:pathData="M44,40 h16 v38 h-16 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="44"
+                android:startY="40"
+                android:endX="60"
+                android:endY="78"
+                android:type="linear">
+                <item android:color="#FF2A85" android:offset="0.0" />
+                <item android:color="#9D00FF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#80FFFFFF"
+        android:pathData="M46,42 h12 v3 h-12 z" />
+
+    <!-- Tile 3 (Gold / Yellow Tile) -->
+    <path
+        android:pathData="M64,22 h16 v26 h-16 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="64"
+                android:startY="22"
+                android:endX="80"
+                android:endY="48"
+                android:type="linear">
+                <item android:color="#FFE57F" android:offset="0.0" />
+                <item android:color="#FF9100" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#80FFFFFF"
+        android:pathData="M66,24 h12 v3 h-12 z" />
+
+    <!-- Tile 4 (Electric Blue bottom Tile) -->
+    <path
+        android:pathData="M24,56 h16 v28 h-16 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="24"
+                android:startY="56"
+                android:endX="40"
+                android:endY="84"
+                android:type="linear">
+                <item android:color="#7C4DFF" android:offset="0.0" />
+                <item android:color="#3D5AFE" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Music Note Icon overlay on top right -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,62 c0,-3.3 2.7,-6 6,-6 c1.1,0 2.2,0.3 3,0.9 V44 l10,-2 v12 h-3 c-3.3,0 -6,2.7 -6,6 s2.7,6 6,6 s6,-2.7 6,-6 V40 l-18,3.6 v18.4 c-0.8,-0.6 -1.9,-0.9 -3,-0.9 c-3.3,0 -6,2.7 -6,6 z" />
+
+    <!-- Sparkle Stars -->
+    <path
+        android:fillColor="#FFE57F"
+        android:pathData="M54,22 l1.5,4.5 l4.5,1.5 l-4.5,1.5 l-1.5,4.5 l-1.5,-4.5 l-4.5,-1.5 l4.5,-1.5 z" />
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M70,68 l1,3 l3,1 l-3,1 l-1,3 l-1,-3 l-3,-1 l3,-1 z" />
+</vector>

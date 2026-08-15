@@ -1,0 +1,6 @@
+{
+  "name": "Magic Tiles 3",
+  "description": "Magic Tiles 3 piano rhythm game featuring real piano and multi-instrument synthesis (Grand Piano, EDM Synth, Music Box, 8-Bit, Acoustic Guitar), 1v1 PvP Battles with live score tracking and emoji taunts, Easy/Medium/Hard difficulty modes, Endless Rush mode, VIP pass, daily lucky wheel, custom skins, and local Room persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
