@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.SongLibrary
@@ -99,6 +100,7 @@ fun HomeScreen(
     userStats: UserStats,
     songRecords: List<SongRecord>,
     previewingSongId: String?,
+    customSongs: List<Song> = emptyList(),
     onPlaySong: (Song, GameDifficulty) -> Unit,
     onPreviewSong: (Song) -> Unit,
     onUnlockSong: (Song) -> Unit,
@@ -107,6 +109,7 @@ fun HomeScreen(
     onNavigateTab: (HomeTab) -> Unit,
     activeTab: HomeTab,
     onSeekerClick: () -> Unit = { onNavigateTab(HomeTab.STATS) },
+    onImportCustomSongClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedGenre by remember { mutableStateOf(SongGenre.ALL) }
@@ -118,8 +121,12 @@ fun HomeScreen(
         songRecords.associateBy { it.songId }
     }
 
-    val filteredSongs = remember(selectedGenre, searchQuery) {
-        SongLibrary.songs.filter { song ->
+    val allAvailableSongs = remember(customSongs) {
+        customSongs + SongLibrary.songs
+    }
+
+    val filteredSongs = remember(selectedGenre, searchQuery, allAvailableSongs) {
+        allAvailableSongs.filter { song ->
             val matchGenre = (selectedGenre == SongGenre.ALL || song.genre == selectedGenre)
             val matchSearch = searchQuery.isBlank() ||
                     song.title.contains(searchQuery, ignoreCase = true) ||
@@ -282,7 +289,7 @@ fun HomeScreen(
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 6.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -311,6 +318,71 @@ fun HomeScreen(
                 }
             }
 
+            // Custom Audio Import Banner
+            item {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .clickable { onImportCustomSongClick() }
+                        .testTag("custom_mp3_import_banner"),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFF131024),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        Brush.horizontalGradient(listOf(SolanaPurple, SolanaGreen))
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(Brush.linearGradient(listOf(SolanaPurple, SolanaGreen)), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("🎧", fontSize = 18.sp)
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(
+                                    text = "UPLOAD & PLAY YOUR OWN MP3",
+                                    color = SolanaGreen,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                                Text(
+                                    text = "Procedural on-device beat engine with vocals",
+                                    color = SleekTextSecondary,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = SolanaGreen
+                        ) {
+                            Text(
+                                text = "IMPORT",
+                                color = Color.Black,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
             // Song List Title Header
             item {
                 Row(
@@ -321,7 +393,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Song Catalog (${filteredSongs.size})",
+                        text = if (selectedGenre == SongGenre.CUSTOM) "Custom Uploads (${filteredSongs.size})" else "Song Catalog (${filteredSongs.size})",
                         color = SleekTextPrimary,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
@@ -332,6 +404,45 @@ fun HomeScreen(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
+                }
+            }
+
+            if (filteredSongs.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("🎵", fontSize = 40.sp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = if (selectedGenre == SongGenre.CUSTOM) "No Custom Tracks Imported Yet" else "No songs found",
+                                color = SleekTextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = if (selectedGenre == SongGenre.CUSTOM) "Pick any MP3 or audio file to generate your first custom beat map!" else "Try searching with a different keyword",
+                                color = SleekTextSecondary,
+                                fontSize = 12.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            if (selectedGenre == SongGenre.CUSTOM) {
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Button(
+                                    onClick = onImportCustomSongClick,
+                                    colors = ButtonDefaults.buttonColors(containerColor = SolanaGreen, contentColor = Color.Black),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text("IMPORT MP3 NOW ⚡", fontWeight = FontWeight.Black)
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

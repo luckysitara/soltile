@@ -35,4 +35,31 @@ class ExampleUnitTest {
         val fromCustom = SeekerWalletManager.resolveSkrUsername(address, accountLabel = "bughacker", preferredHandle = "maestro")
         assertEquals("maestro.skr", fromCustom)
     }
+
+    @Test
+    fun testCustomBeatMapSerialization() {
+        val notes = listOf(
+            com.example.model.NoteEvent(
+                id = 1,
+                lane = 0,
+                pitch = com.example.model.Pitch.C4,
+                beatOffset = 0.0f,
+                durationBeats = 0.5f,
+                tileType = com.example.model.TileType.SINGLE
+            ),
+            com.example.model.NoteEvent(
+                id = 2,
+                lane = 2,
+                pitch = com.example.model.Pitch.G4,
+                beatOffset = 0.5f,
+                durationBeats = 1.5f,
+                tileType = com.example.model.TileType.HOLD
+            )
+        )
+        val serialized = com.example.audio.AudioBeatAnalyzer.serializeNotes(notes)
+        val deserialized = com.example.audio.AudioBeatAnalyzer.deserializeNotes(serialized)
+        assertEquals(2, deserialized.size)
+        assertEquals(com.example.model.Pitch.C4, deserialized[0].pitch)
+        assertEquals(com.example.model.TileType.HOLD, deserialized[1].tileType)
+    }
 }

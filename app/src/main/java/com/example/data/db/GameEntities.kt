@@ -79,3 +79,17 @@ data class Achievement(
     val isCompleted: Boolean
         get() = progress >= maxProgress
 }
+
+@Entity(tableName = "custom_songs")
+data class CustomSongEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val artist: String,
+    val durationSeconds: Int,
+    val bpm: Int,
+    val difficulty: Int,
+    val audioUriString: String,
+    val chartNotesData: String, // serialized compact note representation
+    val gradientColorHexes: String = "#9945FF,#14F195",
+    val importedAt: Long = System.currentTimeMillis()
+)

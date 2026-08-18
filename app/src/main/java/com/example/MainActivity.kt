@@ -50,7 +50,9 @@ import com.example.model.ThemeSkin
 import com.example.model.ThemeSkins
 import com.solana.mobilewalletadapter.clientlib.ActivityResultSender
 import com.example.solana.SeekerWalletDialog
+import com.example.ui.components.TopBar
 import com.example.ui.screens.BattleScreen
+import com.example.ui.screens.CustomSongImportDialog
 import com.example.ui.screens.GameScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.HomeTab
@@ -124,6 +126,7 @@ fun SeekerBeatsApp(
     val unlockedSkins by repository.unlockedSkins.collectAsStateWithLifecycle(initialValue = emptyList())
     val unlockedInstruments by repository.unlockedInstruments.collectAsStateWithLifecycle(initialValue = emptyList())
     val achievements by repository.achievements.collectAsStateWithLifecycle(initialValue = emptyList())
+    val customSongs by repository.customSongs.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val currentStats = userStats ?: UserStats()
     val activeTheme = remember(currentStats.selectedThemeId) {
@@ -134,6 +137,7 @@ fun SeekerBeatsApp(
     var previewingSongId by remember { mutableStateOf<String?>(null) }
     var showSettingsDialog by remember { mutableStateOf(false) }
     var showSeekerDialog by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
     var songToUnlock by remember { mutableStateOf<Song?>(null) }
     var skinToUnlock by remember { mutableStateOf<ThemeSkin?>(null) }
 
@@ -254,6 +258,7 @@ fun SeekerBeatsApp(
                                     userStats = currentStats,
                                     songRecords = songRecords,
                                     previewingSongId = previewingSongId,
+                                    customSongs = customSongs,
                                     onPlaySong = { song, difficulty ->
                                         audioEngine.stopPreview()
                                         previewingSongId = null
@@ -273,6 +278,7 @@ fun SeekerBeatsApp(
                                     },
                                     onSettingsClick = { showSettingsDialog = true },
                                     onSeekerClick = { showSeekerDialog = true },
+                                    onImportCustomSongClick = { showImportDialog = true },
                                     onClaimDailyReward = {
                                         scope.launch {
                                             val reward = repository.claimDailyReward()
@@ -455,6 +461,25 @@ fun SeekerBeatsApp(
                     }
                 },
                 onDismiss = { showSeekerDialog = false }
+            )
+        }
+
+        // Custom Song Importer Dialog
+        if (showImportDialog) {
+            CustomSongImportDialog(
+                seekerUsername = currentStats.seekerUsername,
+                onSaveSong = { entity, song ->
+                    scope.launch {
+                        repository.saveCustomSong(entity)
+                    }
+                },
+                onPlayImmediately = { song ->
+                    showImportDialog = false
+                    audioEngine.stopPreview()
+                    previewingSongId = null
+                    gameViewModel.startSong(song, com.example.model.GameDifficulty.MEDIUM)
+                },
+                onDismiss = { showImportDialog = false }
             )
         }
 

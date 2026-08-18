@@ -1,15 +1,19 @@
 package com.example.data
 
+import com.example.audio.AudioBeatAnalyzer
 import com.example.data.db.Achievement
+import com.example.data.db.CustomSongEntity
 import com.example.data.db.GameDao
 import com.example.data.db.SongRecord
 import com.example.data.db.UnlockedInstrument
 import com.example.data.db.UnlockedSkin
 import com.example.data.db.UserStats
+import com.example.model.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class GameRepository(
@@ -22,6 +26,9 @@ class GameRepository(
     val unlockedSkins: Flow<List<UnlockedSkin>> = dao.getUnlockedSkins()
     val unlockedInstruments: Flow<List<UnlockedInstrument>> = dao.getUnlockedInstruments()
     val achievements: Flow<List<Achievement>> = dao.getAllAchievements()
+    val customSongs: Flow<List<Song>> = dao.getAllCustomSongs().map { list ->
+        list.map { AudioBeatAnalyzer.toSong(it) }
+    }
 
     init {
         scope.launch {
@@ -338,5 +345,24 @@ class GameRepository(
                 calibrationOffsetMs = calibrationOffsetMs
             )
         )
+    }
+
+    suspend fun saveCustomSong(entity: CustomSongEntity) {
+        dao.insertCustomSong(entity)
+        dao.insertOrUpdateSongRecord(
+            SongRecord(
+                songId = entity.id,
+                isUnlocked = true
+            )
+        )
+    }
+
+    suspend fun deleteCustomSong(id: String) {
+        dao.deleteCustomSong(id)
+    }
+
+    suspend fun getCustomSongById(id: String): Song? {
+        val entity = dao.getCustomSongById(id) ?: return null
+        return AudioBeatAnalyzer.toSong(entity)
     }
 }

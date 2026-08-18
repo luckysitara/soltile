@@ -51,4 +51,16 @@ interface GameDao {
 
     @Update
     suspend fun updateAchievement(achievement: Achievement)
+
+    @Query("SELECT * FROM custom_songs ORDER BY importedAt DESC")
+    fun getAllCustomSongs(): Flow<List<CustomSongEntity>>
+
+    @Query("SELECT * FROM custom_songs WHERE id = :id")
+    suspend fun getCustomSongById(id: String): CustomSongEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCustomSong(song: CustomSongEntity)
+
+    @Query("DELETE FROM custom_songs WHERE id = :id")
+    suspend fun deleteCustomSong(id: String)
 }

@@ -11,9 +11,10 @@ import androidx.room.RoomDatabase
         UserStats::class,
         UnlockedSkin::class,
         UnlockedInstrument::class,
-        Achievement::class
+        Achievement::class,
+        CustomSongEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

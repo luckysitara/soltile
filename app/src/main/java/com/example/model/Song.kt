@@ -10,7 +10,8 @@ enum class SongGenre(val label: String) {
     EDM("EDM & Beats"),
     VIRAL("Trending"),
     CHALLENGE("Speed Master"),
-    SOLANA_VIP("Seeker VIP")
+    SOLANA_VIP("Seeker VIP"),
+    CUSTOM("Uploads & MP3s")
 }
 
 data class Song(
